@@ -274,8 +274,7 @@ class ApprovedRevs {
 			->select( 'COUNT(*)' )
 			->where( [
 				'pp_page' => $pageId,
-				'pp_propname' => 'approvedrevs',
-				'pp_value' => 'y'
+				'pp_propname' => 'approvedrevs'
 			] )
 			->caller( __METHOD__ )
 			->fetchField();

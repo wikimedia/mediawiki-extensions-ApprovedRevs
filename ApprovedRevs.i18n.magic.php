@@ -7,7 +7,7 @@ $magicWords = [];
 
 /** English (English) */
 $magicWords['en'] = [
-	'MAG_APPROVEDREVS' => [ 0, '__APPROVEDREVS__' ],
+	'approvedrevs' => [ 0, '__APPROVEDREVS__' ],
 	'approvable_by' => [ 0, 'approvable_by' ],
 	'MAG_APPROVALYEAR' => [ 0, 'APPROVALYEAR' ],
 	'MAG_APPROVALMONTH' => [ 0, 'APPROVALMONTH' ],
