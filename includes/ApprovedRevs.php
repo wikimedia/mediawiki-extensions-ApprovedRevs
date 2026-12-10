@@ -860,6 +860,57 @@ class ApprovedRevs {
 	}
 
 	/**
+	 * Get the file version to show where a file is embedded or linked to,
+	 * as options for fetching it, in the form of the $options of the
+	 * BeforeParserFetchFileAndTitle hook.
+	 *
+	 * @param Title $title A File: or Media: title, possibly a redirect
+	 * @return array The title of the file, after following redirects, and
+	 *  the options: 'time' and 'sha1' of the approved version, 'broken' if
+	 *  the file should be shown as missing, or none to show the newest version
+	 */
+	public static function getFileFetchOptions( Title $title ): array {
+		$fileTitle = $title;
+		$services = MediaWikiServices::getInstance();
+		if ( $fileTitle->inNamespace( NS_MEDIA ) ) {
+			$fileTitle = Title::makeTitle( NS_FILE, $fileTitle->getDBkey() );
+			// avoid extra queries
+			$fileTitle->resetArticleId( $fileTitle->getId() );
+
+			// Media link redirects don't get caught by the normal
+			// redirect check, so this extra check is required
+			$fileWikiPage = $services->getWikiPageFactory()->newFromID( $fileTitle->getId() );
+			if ( $fileWikiPage && $fileWikiPage->getRedirectTarget() ) {
+				$fileTitle = $fileWikiPage->getTitle();
+			}
+		}
+
+		if ( $fileTitle->isRedirect() ) {
+			$page = $services->getWikiPageFactory()->newFromID( $fileTitle->getId() );
+			$redirectTarget = $page ? $page->getRedirectTarget() : null;
+			if ( $redirectTarget ) {
+				$fileTitle = $redirectTarget;
+				// avoid extra queries
+				$fileTitle->resetArticleId( $fileTitle->getId() );
+			}
+		}
+
+		[ $approvedRevTimestamp, $approvedRevSha1 ] = self::getApprovedFileInfo( $fileTitle );
+
+		// No approved version of this file - possibly make it look like
+		// the file doesn't exist.
+		if ( ( !$approvedRevTimestamp ) || ( !$approvedRevSha1 ) ) {
+			global $egApprovedRevsBlankFileIfUnapproved;
+			return [ $fileTitle, $egApprovedRevsBlankFileIfUnapproved ? [ 'broken' => true ] : [] ];
+		}
+
+		return [ $fileTitle, [
+			'time' => wfTimestampOrNull( TS_MW, $approvedRevTimestamp ),
+			'sha1' => $approvedRevSha1,
+		] ];
+	}
+
+	/**
 	 * Pulls from the DB table approved_revs_files which revision of a file,
 	 * if any besides the most recent, should be used as the approved
 	 * revision.

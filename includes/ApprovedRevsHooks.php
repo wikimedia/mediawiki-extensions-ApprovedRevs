@@ -1349,55 +1349,34 @@ class ApprovedRevsHooks {
 	 * @return true|void
 	 */
 	public static function modifyFileLinks( $parser, Title $fileTitle, &$options, &$query ) {
-		if ( $fileTitle->inNamespace( NS_MEDIA ) ) {
-			$fileTitle = Title::makeTitle( NS_FILE, $fileTitle->getDBkey() );
-			// avoid extra queries
-			$fileTitle->resetArticleId( $fileTitle->getId() );
-
-			// Media link redirects don't get caught by the normal
-			// redirect check, so this extra check is required
-			$fileWikiPage = MediaWikiServices::getInstance()->getWikiPageFactory()
-				->newFromID( $fileTitle->getId() );
-			if ( $fileWikiPage && $fileWikiPage->getRedirectTarget() ) {
-				$fileTitle = $fileWikiPage->getTitle();
-			}
-		}
-
-		if ( $fileTitle->isRedirect() ) {
-			$page = MediaWikiServices::getInstance()->getWikiPageFactory()
-				->newFromID( $fileTitle->getId() );
-			$redirectTarget = $page ? $page->getRedirectTarget() : null;
-			if ( $redirectTarget ) {
-				$fileTitle = $redirectTarget;
-				// avoid extra queries
-				$fileTitle->resetArticleId( $fileTitle->getId() );
-			}
-		}
-
-		# Tell Parser what file version to use
-		[ $approvedRevTimestamp, $approvedRevSha1 ] =
-			ApprovedRevs::getApprovedFileInfo( $fileTitle );
-
-		// No approved version of this file - just exit here, and
-		// possibly make it look like the file doesn't exist.
-		if ( ( !$approvedRevTimestamp ) || ( !$approvedRevSha1 ) ) {
-			global $egApprovedRevsBlankFileIfUnapproved;
-			if ( $egApprovedRevsBlankFileIfUnapproved ) {
-				$options['broken'] = true;
-			}
+		[ $fileTitle, $fetchOptions ] = ApprovedRevs::getFileFetchOptions( $fileTitle );
+		$options = $fetchOptions + $options;
+		if ( !isset( $fetchOptions['time'] ) ) {
 			return true;
 		}
-
-		$options['time'] = wfTimestampOrNull( TS_MW, $approvedRevTimestamp );
-		$options['sha1'] = $approvedRevSha1;
 
 		# Stabilize the file link
 		if ( $query != '' ) {
 			$query .= '&';
 		}
-		$query .= "filetimestamp=" . urlencode(
-			wfTimestamp( TS_MW, $approvedRevTimestamp )
-		);
+		$query .= "filetimestamp=" . urlencode( $fetchOptions['time'] );
+	}
+
+	/**
+	 * Hook: ParserOutputPostCacheTransform
+	 *
+	 * Show the approved version of files embedded in pages parsed with
+	 * Parsoid, which doesn't run the BeforeParserFetchFileAndTitle hook.
+	 *
+	 * @param ParserOutput $parserOutput
+	 * @param string &$text
+	 * @param array &$options
+	 */
+	public static function modifyFileLinksParsoid( $parserOutput, &$text, &$options ) {
+		// Only Parsoid output has resource attributes on files
+		if ( str_contains( $text, 'resource="./' ) ) {
+			$text = ApprovedRevsParsoidFiles::changeFilesToApprovedVersionsInHTML( $text );
+		}
 	}
 
 	/**

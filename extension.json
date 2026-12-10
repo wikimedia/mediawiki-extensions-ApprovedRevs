@@ -69,6 +69,7 @@
 	"AutoloadClasses": {
 		"ApprovedRevs": "includes/ApprovedRevs.php",
 		"ApprovedRevsHooks": "includes/ApprovedRevsHooks.php",
+		"ARParsoidFileDisplayer": "includes/ARParsoidFileDisplayer.php",
 		"ARParserFunctions": "includes/ARParserFunctions.php",
 		"SpecialApprovedRevs": "includes/specials/SpecialApprovedRevs.php",
 		"ApiApprove": "includes/ApiApprove.php",
@@ -123,6 +124,7 @@
 		"ImagePageFileHistoryLine": "ApprovedRevsHooks::onImagePageFileHistoryLine",
 		"UploadComplete": "ApprovedRevsHooks::setLatestFileRevAsApproved",
 		"BeforeParserFetchFileAndTitle": "ApprovedRevsHooks::modifyFileLinks",
+		"ParserOutputPostCacheTransform": "ApprovedRevsHooks::modifyFileLinksParsoid",
 		"ImagePageFindFile": "ApprovedRevsHooks::onImagePageFindFile",
 		"FileDeleteComplete": "ApprovedRevsHooks::onFileDeleteComplete",
 		"wgQueryPages": "ApprovedRevsHooks::onwgQueryPages",
