@@ -7,6 +7,7 @@
  * @ingroup ApprovedRevs
  */
 
+use MediaWiki\Exception\ErrorPageError;
 use MediaWiki\Html\Html;
 
 class ARApproveFileAction extends Action {
@@ -38,6 +39,9 @@ class ARApproveFileAction extends Action {
 		$request = $this->getRequest();
 		if ( !$request->getCheck( 'ts' ) || !$request->getCheck( 'sha1' ) ) {
 			throw new MWException( 'Setting a file revision as approved requires timestamp and sha1' );
+		}
+		if ( !$this->getUser()->matchEditToken( $request->getVal( 'token' ), 'approvefile' ) ) {
+			throw new ErrorPageError( 'sessionfailure-title', 'sessionfailure' );
 		}
 
 		ApprovedRevs::setApprovedFileInDB(
