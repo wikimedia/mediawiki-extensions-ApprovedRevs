@@ -14,6 +14,7 @@ use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Revision\RevisionStoreRecord;
 use MediaWiki\Storage\EditResult;
 use MediaWiki\Title\Title;
+use MediaWiki\User\User;
 use MediaWiki\User\UserIdentity;
 
 /**
@@ -858,14 +859,17 @@ class ApprovedRevsHooks {
 		}
 		if ( ApprovedRevs::userCanApprove( $user, $title ) ) {
 			if ( $row->rev_id == $approvedRevID ) {
-				$url = $title->getLocalUrl(
-					[ 'action' => 'unapprove' ]
-				);
+				$url = $title->getLocalUrl( [
+					'action' => 'unapprove',
+					'token' => $user->getEditToken( 'unapprove' )
+				] );
 				$msg = wfMessage( 'approvedrevs-unapprove' )->text();
 			} else {
-				$url = $title->getLocalUrl(
-					[ 'action' => 'approve', 'oldid' => $row->rev_id ]
-				);
+				$url = $title->getLocalUrl( [
+					'action' => 'approve',
+					'oldid' => $row->rev_id,
+					'token' => $user->getEditToken( 'approve' )
+				] );
 				$msg = wfMessage( 'approvedrevs-approve' )->text();
 			}
 			$s .= ' (' . Html::element(
@@ -898,7 +902,8 @@ class ApprovedRevsHooks {
 				[
 					'href' => $title->getLocalUrl( [
 						'action' => 'approve',
-						'oldid' => $newRevision->getId()
+						'oldid' => $newRevision->getId(),
+						'token' => User::newFromIdentity( $userIdentity )->getEditToken( 'approve' )
 					] ),
 					'class' => 'ext-approved-revs-approval-link',
 					'title' => wfMessage( 'approvedrevs-approvethisrev' )->text()
@@ -1187,7 +1192,8 @@ class ApprovedRevsHooks {
 					[ 'href' => $title->getLocalUrl(
 						[
 							'action' => 'approve',
-							'oldid' => $request->getInt( 'oldid' )
+							'oldid' => $request->getInt( 'oldid' ),
+							'token' => $user->getEditToken( 'approve' )
 						]
 					) ],
 					wfMessage( 'approvedrevs-approvethisrev' )->text()
@@ -1330,16 +1336,18 @@ class ApprovedRevsHooks {
 		$user = $hist->getContext()->getUser();
 		if ( ApprovedRevs::userCanApprove( $user, $fileTitle ) ) {
 			if ( $rowSha1 == $approvedRevSha1 && $rowTimestamp == $approvedRevTimestamp ) {
-				$url = $fileTitle->getLocalUrl(
-					[ 'action' => 'unapprovefile' ]
-				);
+				$url = $fileTitle->getLocalUrl( [
+					'action' => 'unapprovefile',
+					'token' => $user->getEditToken( 'unapprovefile' )
+				] );
 				$msg = wfMessage( 'approvedrevs-unapprove' )->text();
 			} else {
 				$url = $fileTitle->getLocalUrl(
 					[
 						'action' => 'approvefile',
 						'ts' => $rowTimestamp,
-						'sha1' => $rowSha1
+						'sha1' => $rowSha1,
+						'token' => $user->getEditToken( 'approvefile' )
 					]
 				);
 				$msg = wfMessage( 'approvedrevs-approve' )->text();
