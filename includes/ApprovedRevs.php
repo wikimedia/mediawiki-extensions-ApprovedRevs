@@ -345,8 +345,7 @@ class ApprovedRevs {
 			->select( 'COUNT(*)' )
 			->where( [
 				'pp_page' => $pageId,
-				'pp_propname' => 'approvedrevs',
-				'pp_value' => 'y'
+				'pp_propname' => 'approvedrevs'
 			] )
 			->caller( __METHOD__ )
 			->fetchField();
@@ -954,7 +953,7 @@ class ApprovedRevs {
 			unset( $approvedRevsNamespaces[$key] );
 		}
 
-		$mainCondsString = "( pp_propname = 'approvedrevs' AND pp_value = 'y' " .
+		$mainCondsString = "( pp_propname = 'approvedrevs' " .
 			"OR pp_propname = 'approvedrevs-approver-users' " .
 			"OR pp_propname = 'approvedrevs-approver-groups' )";
 		if ( $mode == 'invalid' ) {
@@ -1098,7 +1097,7 @@ class ApprovedRevs {
 			'p' => [ 'JOIN', 'im.img_name=p.page_title' ],
 		];
 
-		$pagePropsConditions = "( (pp_propname = 'approvedrevs' AND pp_value = 'y') " .
+		$pagePropsConditions = "( pp_propname = 'approvedrevs' " .
 			"OR pp_propname = 'approvedrevs-approver-users' " .
 			"OR pp_propname = 'approvedrevs-approver-groups' )";
 
