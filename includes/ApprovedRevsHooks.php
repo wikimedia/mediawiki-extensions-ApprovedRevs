@@ -949,6 +949,17 @@ class ApprovedRevsHooks {
 	}
 
 	/**
+	 * @see https://www.mediawiki.org/wiki/Manual:Hooks/GetMagicVariableIDs
+	 *
+	 * Register magic-word variable IDs
+	 *
+	 * @param string[] &$magicWordVariableIDs
+	 */
+	public static function addMagicWordVariableIDs( &$magicWordVariableIDs ) {
+		$magicWordVariableIDs = array_merge( $magicWordVariableIDs, self::$mApprovalMagicWords );
+	}
+
+	/**
 	 * Hook: GetDoubleUnderscoreIDs
 	 *
 	 * Register any "behavior switches", in this case __APPROVEDREVS__.

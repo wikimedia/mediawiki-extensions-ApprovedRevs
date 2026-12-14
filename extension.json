@@ -109,6 +109,7 @@
 		"PageDeleteComplete": "ApprovedRevsHooks::deleteRevisionApproval",
 		"DiffTools": "ApprovedRevsHooks::addApprovalDiffLink",
 		"BeforeParserFetchTemplateRevisionRecord": "ApprovedRevsHooks::setTranscludedPageRev",
+		"GetMagicVariableIDs": "ApprovedRevsHooks::addMagicWordVariableIDs",
 		"GetDoubleUnderscoreIDs": "ApprovedRevsHooks::addBehaviorSwitches",
 		"ParserGetVariableValueSwitch": "ApprovedRevsHooks::assignAValue",
 		"ParserFirstCallInit": "ApprovedRevsHooks::registerFunctions",
