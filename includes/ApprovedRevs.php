@@ -1167,4 +1167,23 @@ class ApprovedRevs {
 			'options' => [ 'DISTINCT' ],
 		];
 	}
+
+	/**
+	 * @param User $user
+	 * @param WebRequest $request
+	 * @param string $tokenSalt
+	 * @return void
+	 */
+	public static function checkEditToken( $user, $request, $tokenSalt ) {
+		if ( !$user->matchEditToken( $request->getVal( 'token' ), $tokenSalt ) ) {
+			if ( class_exists( 'MediaWiki\Exception\ErrorPageError' ) ) {
+				// MW 1.44+
+				$errorClass = 'MediaWiki\Exception\ErrorPageError';
+			} else {
+				$errorClass = 'ErrorPageError';
+			}
+			throw new $errorClass( 'sessionfailure-title', 'sessionfailure' );
+		}
+	}
+
 }

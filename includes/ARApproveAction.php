@@ -6,7 +6,6 @@
  * @ingroup ApprovedRevs
  */
 
-use MediaWiki\Exception\ErrorPageError;
 use MediaWiki\Html\Html;
 
 class ARApproveAction extends Action {
@@ -40,9 +39,7 @@ class ARApproveAction extends Action {
 		if ( !$request->getCheck( 'oldid' ) ) {
 			return true;
 		}
-		if ( !$user->matchEditToken( $request->getVal( 'token' ), 'approve' ) ) {
-			throw new ErrorPageError( 'sessionfailure-title', 'sessionfailure' );
-		}
+		ApprovedRevs::checkEditToken( $user, $request, 'approve' );
 
 		$revisionID = $request->getInt( 'oldid' );
 		ApprovedRevs::setApprovedRevID( $title, $revisionID, $user );

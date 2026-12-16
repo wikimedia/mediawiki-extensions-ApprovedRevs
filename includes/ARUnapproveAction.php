@@ -7,7 +7,6 @@
  * @ingroup ApprovedRevs
  */
 
-use MediaWiki\Exception\ErrorPageError;
 use MediaWiki\Html\Html;
 
 class ARUnapproveAction extends Action {
@@ -33,10 +32,7 @@ class ARUnapproveAction extends Action {
 		if ( !ApprovedRevs::userCanApprove( $user, $title ) ) {
 			return true;
 		}
-		$request = $this->getRequest();
-		if ( !$user->matchEditToken( $request->getVal( 'token' ), 'unapprove' ) ) {
-			throw new ErrorPageError( 'sessionfailure-title', 'sessionfailure' );
-		}
+		ApprovedRevs::checkEditToken( $user, $this->getRequest(), 'unapprove' );
 
 		ApprovedRevs::unsetApproval( $title, $user );
 
