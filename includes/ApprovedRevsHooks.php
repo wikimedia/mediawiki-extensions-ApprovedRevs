@@ -1394,7 +1394,7 @@ class ApprovedRevsHooks {
 	public static function modifyFileLinksParsoid( $parserOutput, &$text, &$options ) {
 		// Only Parsoid output has resource attributes on files
 		if ( str_contains( $text, 'resource="./' ) ) {
-			$text = ApprovedRevsParsoidFiles::changeFilesToApprovedVersionsInHTML( $text );
+			$text = ARParsoidFileDisplayer::showApprovedFiles( $text );
 		}
 	}
 
